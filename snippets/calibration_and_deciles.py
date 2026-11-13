@@ -6,7 +6,7 @@ Two ideas illustrated together because they live at the same operational seam:
 1. A ranking model (LightGBM in this project, but the pattern is model-agnostic)
    is separated from its probability calibration. The base model produces a score;
    an independently trained CalibratedClassifierCV wraps it and produces a
-   well-calibrated probability. Both are persisted as separate artefacts.
+   well-calibrated probability. Both are persisted as separate artifacts.
 
 2. Business consumption of the calibrated probability is via decile bins, not raw
    thresholds. This module computes the decile ranking, capture rate, and lift
@@ -14,7 +14,7 @@ Two ideas illustrated together because they live at the same operational seam:
    into the ranked list to go.
 
 Neither of these is novel. Both are shown here as a reference for the discipline
-of keeping ranking and calibration as separate artefacts, and of exposing model
+of keeping ranking and calibration as separate artifacts, and of exposing model
 output to the business as decile bands with a lift interpretation, not as raw
 probabilities.
 

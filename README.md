@@ -58,7 +58,7 @@ Constraints going in:
 
 - Data volume in the millions of active policies. The pipeline had to be batch-oriented, not real-time.
 - Retention actions run on a weekly rhythm. The model had to score weekly to stay useful.
-- The team owned the actions. The model had to be a ranking tool with an explanation, and calibration mattered for prioritisation and for setting realistic team expectations, not for automatic firing of a workflow.
+- The team owned the actions. The model had to be a ranking tool with an explanation, and calibration mattered for prioritization and for setting realistic team expectations, not for automatic firing of a workflow.
 
 ## 2. Why a 6-month prediction window
 
@@ -84,9 +84,9 @@ interpretability. The progression is more informative than the final result.
 |---|---|---|---|
 | 1 | Full model, everything on the table | ~1.00 | **Leakage-heavy.** Perfect performance flags a trap. The model was detecting policies already deep in the lapse process, not future risk. |
 | 2 | Cut back highly correlated features and the 12m payment window | ~0.94 | Partial fix. Still leaking through subtler payment variables. |
-| 3 | Clean baseline with 7 static features | ~0.86 | Realistic and interpretable. Answered "how much signal is really there without behavioural features?" |
-| 4 | Add 6-month payment behaviour | ~0.93 | Signal jump from behavioural window features. |
-| 5–6 | Refine behavioural and owner-level features | *(intermediate)* | Iteration on features and label windows. |
+| 3 | Clean baseline with 7 static features | ~0.86 | Realistic and interpretable. Answered "how much signal is really there without behavioral features?" |
+| 4 | Add 6-month payment behavior | ~0.93 | Signal jump from behavioral window features. |
+| 5–6 | Refine behavioral and owner-level features | *(intermediate)* | Iteration on features and label windows. |
 | 7 | Final baseline: leakage-audited, relative ratios, owner data, riders | ~0.90 | Candidate for production. Pilot deployed. |
 
 Two decisions during the journey drove the final shape.
@@ -118,16 +118,16 @@ Iterations 1 to 3 used absolute payment counts (total positive payments, total
 failed payments, total months covered). These are systematically biased by policy
 maturity. A policy converted 5 years ago has more of everything than one converted
 6 months ago. The model was learning "old policies have more payments", and doing
-so at the expense of the behavioural signal.
+so at the expense of the behavioral signal.
 
 Iteration 4 onward replaced absolute counters with relative ratios and windowed
 metrics: coverage per month elapsed, failure rate over positive attempts, and
-recent-window versions of both. The general recipe was to divide behavioural
+recent-window versions of both. The general recipe was to divide behavioral
 counts by an exposure metric (elapsed maturity or attempts made), or to constrain
 them to a fixed recent window that is comparable across all policies regardless of
 age.
 
-The model now captures behavioural patterns rather than stock volumes. A
+The model now captures behavioral patterns rather than stock volumes. A
 6-month-old policy with a 20% failure rate is correctly flagged as riskier than a
 5-year-old policy with a 5% failure rate, even though the older one has more
 failures in absolute terms.
@@ -143,9 +143,9 @@ groups and what I was looking for in each.
 | Group | What it captures |
 |---|---|
 | **Static (at conversion)** | Initial risk profile the policy was born with. |
-| **Payments, all history** | Accumulated behaviour, normalised by maturity. |
-| **Payments, window 6m** | Recent behaviour. Isolates current trend from lifetime stock. |
-| **Payments, window 12m** | Broader behavioural context. |
+| **Payments, all history** | Accumulated behavior, normalized by maturity. |
+| **Payments, window 6m** | Recent behavior. Isolates current trend from lifetime stock. |
+| **Payments, window 12m** | Broader behavioral context. |
 | **Last payment** | Specific character of the most recent payment. |
 | **Riders** | Product configuration signals. |
 | **Owner** | Demographic and cross-policy signals. |
@@ -159,13 +159,13 @@ set, all of them because they either leaked, were redundant with something
 better, or added noise:
 
 - **Recent payment status indicators** (last-payment cleared flag, days since last failure, days to next scheduled payment). Dropped for conceptual leakage, see §3.1.
-- **Very short window payment ratios** (3-month equivalents of the 6-month behavioural features). Dropped in favour of the 6-month window, since the 3-month version was too noisy at the individual-policy level to matter over the 6-month label window.
-- **12-month payment behaviour ratios.** Dropped in favour of 6-month equivalents. Highly correlated, and the 6-month version was more responsive to recent shifts.
+- **Very short window payment ratios** (3-month equivalents of the 6-month behavioral features). Dropped in favor of the 6-month window, since the 3-month version was too noisy at the individual-policy level to matter over the 6-month label window.
+- **12-month payment behavior ratios.** Dropped in favor of 6-month equivalents. Highly correlated, and the 6-month version was more responsive to recent shifts.
 - **Rollup risk-method flags.** Engineered as a rollup of individual "ever used method X" indicators. Redundant with the individual flags once trees can interact them.
 
 Anyone can list the features that ended up in the model. That's a table of
 contents, not a technical signal. What separates a case study from a leaderboard
-entry is showing the shape of the search. What signals I hypothesised, what I
+entry is showing the shape of the search. What signals I hypothesized, what I
 built to test them, what the tests said, and why the dropped features were
 dropped. The final model has around 20 features. The exploration touched around 50.
 
@@ -197,7 +197,7 @@ LightGBM as production model. Two comparisons matter.
 ### LightGBM vs. deep-learning tabular alternatives
 
 - **Data shape.** Around a million rows, around 20 mixed-type features, moderate missingness. This is the regime where gradient boosting has been repeatedly shown to match or beat tabular deep learning while being an order of magnitude faster to train.
-- **Interpretability.** The retention team needs a "why this customer is high risk" answer per contact, see §7. SHAP on trees is fast, canonical, and produces answers the business team can read. SHAP or attention on tabular deep models exists but is slower and less standardised.
+- **Interpretability.** The retention team needs a "why this customer is high risk" answer per contact, see §7. SHAP on trees is fast, canonical, and produces answers the business team can read. SHAP or attention on tabular deep models exists but is slower and less standardized.
 - **Iteration speed.** With 7 iterations and continuous feature engineering, training runs happened many times per week. LightGBM trains in minutes on this data. A transformer would have slowed the loop by 10x with no clear performance case.
 
 ### LightGBM vs. XGBoost
@@ -214,7 +214,7 @@ LightGBM remains the better fit here on the three grounds above.
 
 The head-to-head comparison was not run empirically inside this project. Both
 would have landed in the same performance ballpark. The Vertex AI AutoML benchmark
-(§10) played the "am I missing a much better modelling approach?" role.
+(§10) played the "am I missing a much better modeling approach?" role.
 
 ### Class imbalance handling: `scale_pos_weight` over resampling
 
@@ -229,18 +229,18 @@ Three standard options exist.
 |---|---|---|
 | **`scale_pos_weight`** (adopted) | Multiplies the gradient contribution of positive samples by `neg_count / pos_count`, rebalancing the loss in-place. | Preserves the full training set. No data thrown away. |
 | **Random undersampling of the majority class** | Drops a random subset of negatives until classes are roughly balanced. | Simple, but throws away information. On a class this rare it also increases the variance of every retraining run. |
-| **SMOTE / synthetic oversampling** | Synthesises new minority-class samples in feature space. | On mixed categorical and numeric features (this project) the synthetic samples are semantically meaningless and can push the model toward overfitting. Not appropriate here. |
+| **SMOTE / synthetic oversampling** | Synthesizes new minority-class samples in feature space. | On mixed categorical and numeric features (this project) the synthetic samples are semantically meaningless and can push the model toward overfitting. Not appropriate here. |
 
 `scale_pos_weight` was adopted. The full training set is preserved (this matters
 at the tail of the score distribution, where evidence is already scarce), no
-artefactual samples are generated, and the calibration step (§6) is applied
+artifactual samples are generated, and the calibration step (§6) is applied
 *after* the reweighting so the final probabilities are still on the natural
 prevalence scale, not on the rebalanced-training-set scale.
 
 The Vertex AI AutoML benchmark (§10) uses manual undersampling instead. Two
 independent balancing techniques on the same dataset converging on the same
 high-risk population is additional external validation that the signal is in the
-data, not in the modelling choice.
+data, not in the modeling choice.
 
 ## 6. Probability calibration: isotonic over Platt
 
@@ -256,7 +256,7 @@ preserves ranking). It matters here for two reasons.
 
 Calibration is applied via `sklearn.calibration.CalibratedClassifierCV` as a
 separately trained wrapper around the base LightGBM model. It is persisted as its
-own artefact (`calibrated_model.joblib`) alongside the base model, so the ranking
+own artifact (`calibrated_model.joblib`) alongside the base model, so the ranking
 model and the probability mapping can evolve independently.
 
 ### Isotonic over Platt scaling
@@ -271,7 +271,7 @@ Two standard options exist for post-hoc calibration.
 Isotonic was the choice. Two supporting facts.
 
 1. **Sample size.** The training set has enough positive lapse examples that isotonic's flexibility is worth the additional parameters. This is well above the empirical threshold where isotonic starts to beat Platt.
-2. **Observed miscalibration shape.** The base model's reliability diagram was not sigmoid-shaped. It had a plateau in the mid-range and a spike near 1.0. Platt would have flattened both artefacts into one smooth curve. Isotonic reproduces the shape piecewise, which the reliability diagram then confirms is closer to identity.
+2. **Observed miscalibration shape.** The base model's reliability diagram was not sigmoid-shaped. It had a plateau in the mid-range and a spike near 1.0. Platt would have flattened both artifacts into one smooth curve. Isotonic reproduces the shape piecewise, which the reliability diagram then confirms is closer to identity.
 
 The calibration is refit whenever the base model is retrained, never in isolation.
 
@@ -287,7 +287,7 @@ of impact.
 
 1. **Maturity.** Dominant driver by a wide margin. Very early-stage policies have the highest volatility. This is expected in an *early*-lapse model.
 2. **Current payment method.** Clients on higher-friction methods (manual charge, mailed billing) lapse more than clients on autopilot (automatic debit).
-3. **Recent payment coverage (windowed).** Recent coverage ratio, the clearest current-behaviour signal.
+3. **Recent payment coverage (windowed).** Recent coverage ratio, the clearest current-behavior signal.
 4. **Owner demographics.** Non-monotonic effect, with drop-offs at both extremes of the age range.
 5. **Product characteristics** (product family and premium bracket). Product-level baseline risk.
 6. **Payment reliability ratios (windowed).** Failure-over-attempt ratios in the recent and broader windows.
@@ -310,7 +310,7 @@ team can read.
 > · 2 failed payments out of 6 attempts in the last 6 months
 > · owner in the older bracket of the portfolio
 
-This turns the model output from a black-box prioritised list into a
+This turns the model output from a black-box prioritized list into a
 **conversation starter**. The retention agent picks up the phone knowing not only
 *that* the policy is at risk but *what the strongest signal is*, which shapes
 the pitch:
@@ -329,10 +329,10 @@ reason, and the human picks the response.
 
 ### Which metric drives decisions, and which doesn't
 
-Before showing numbers, it matters *which* numbers we optimise for, because with
+Before showing numbers, it matters *which* numbers we optimize for, because with
 a ~3% positive class, standard metrics carry unequal weight.
 
-**ROC-AUC, reported but not optimised.** ROC-AUC is included by convention
+**ROC-AUC, reported but not optimized.** ROC-AUC is included by convention
 because reviewers expect it, but it is not the metric used to compare model
 candidates in this project. With ~3% prevalence, the confusion matrix is
 dominated by True Negatives. Roughly 97% of the population is correctly
@@ -378,7 +378,7 @@ The full picture, then:
 | Prevalence (OOT) | **~3%** | Context | 3 in 100 active policies lapse in the label window. |
 
 Metrics on the out-of-time set (a strictly later snapshot than training) are as
-strong as or stronger than on the training-time test set. The model generalises,
+strong as or stronger than on the training-time test set. The model generalizes,
 it is not overfitted to a specific period. This holds across multiple months of
 OOT evaluation, see §9.
 
@@ -391,14 +391,14 @@ the top.
 | Decile | Approx. share of total lapses | Approx. lift vs. random | Recommended retention action |
 |---|---|---|---|
 | **1** (highest risk) | **~78%** | **~8x** | **Proactive intensive contact.** Personal call, tailored offer based on SHAP top drivers, senior agent for the sub-segment with multiple signals firing. This is where the model earns its keep. |
-| **2** | ~7% | ~4x | **Standard proactive contact.** Templated but customised outreach (email or SMS with a callback path). Volume is high, automation-friendly. |
+| **2** | ~7% | ~4x | **Standard proactive contact.** Templated but customized outreach (email or SMS with a callback path). Volume is high, automation-friendly. |
 | **3–4** | ~7% combined | ~2–3x | **Passive monitoring and light touch.** Newsletter, general product-value communication, conversion-anniversary reminders. Not worth the cost of a call. |
 | **5+** | ~8% combined | ≤2x | **No proactive action.** These policies contain a real but small share of lapses. Contacting them is not cost-efficient. Keep them in monitoring only. |
 
 **Why segmentation by decile and not by threshold.** A probability threshold (say
 "contact everyone above 0.15") is unstable across retraining. A slightly different
 calibration shifts the threshold's meaning. Decile ranks are inherently
-self-normalising. Decile 1 is always the top 10% of the current run, regardless
+self-normalizing. Decile 1 is always the top 10% of the current run, regardless
 of how the score distribution has shifted. The retention team's capacity is
 stable in headcount, and decile is the right unit for that.
 
@@ -448,7 +448,7 @@ step below.
 ### 9.2 Out-of-time validation
 
 A completely independent, later snapshot `T'` with a label window of `[T', T'+6
-months]` is used as the primary generalisation test. Not a random holdout, since
+months]` is used as the primary generalization test. Not a random holdout, since
 retention patterns can drift over time and a random split would hide that drift.
 
 The OOT window matches the training label window (6 months), so that ranking
@@ -464,7 +464,7 @@ setup and is not the final validation regime.)*
 
 The model is scored month by month over the OOT window. Two patterns are checked.
 
-- **Ranking stability by month (PR-AUC by month).** PR-AUC is stable and high across all months. Slight natural attenuation appears for months further from the snapshot date, which is expected in any retention model. PR-AUC is used here (and not ROC-AUC) for the same reason it drives model selection in §8: it isolates minority-class behaviour and doesn't hide degradation under a mass of True Negatives.
+- **Ranking stability by month (PR-AUC by month).** PR-AUC is stable and high across all months. Slight natural attenuation appears for months further from the snapshot date, which is expected in any retention model. PR-AUC is used here (and not ROC-AUC) for the same reason it drives model selection in §8: it isolates minority-class behavior and doesn't hide degradation under a mass of True Negatives.
 - **Recall stability at fixed contact volume (recall@top10 by month).** Decreasing with distance from the snapshot, as expected. Near-term lapses are easier to spot than far-term ones. This is monitored, and it is not a failure signal.
 
 The month-by-month view is what turns "the model works" into "the model works at
@@ -472,7 +472,7 @@ the cadence I need to operate it on".
 
 ## 10. External benchmark: Vertex AI AutoML
 
-A second modelling approach was trained independently using **Vertex AI AutoML
+A second modeling approach was trained independently using **Vertex AI AutoML
 Tabular** on the same training set, using manual undersampling of the majority
 class to handle the class imbalance. This is deliberately a different technique
 than the `scale_pos_weight` used in LightGBM, see §5. It makes the benchmark a
@@ -482,9 +482,9 @@ choice.
 
 Three things this benchmark answered.
 
-1. *"Am I missing a much better modelling approach?"* No. Vertex AI produces comparable but slightly lower performance across ROC-AUC, PR-AUC, and recall at every contact tier. The LightGBM approach was not leaving obvious signal on the table.
-2. *"Are the predictive patterns real, or am I overfitting to something specific to LightGBM?"* Vertex AI ranks the same customers as high risk. Two independent modelling approaches converging on the same population is external validation of the dataset, which is what actually matters for long-term robustness.
-3. *"Is the result an artefact of `scale_pos_weight`?"* No. Manual undersampling arrives at the same high-risk population. The imbalance-handling choice affects efficiency, and it does not affect the identity of the customers flagged.
+1. *"Am I missing a much better modeling approach?"* No. Vertex AI produces comparable but slightly lower performance across ROC-AUC, PR-AUC, and recall at every contact tier. The LightGBM approach was not leaving obvious signal on the table.
+2. *"Are the predictive patterns real, or am I overfitting to something specific to LightGBM?"* Vertex AI ranks the same customers as high risk. Two independent modeling approaches converging on the same population is external validation of the dataset, which is what actually matters for long-term robustness.
+3. *"Is the result an artifact of `scale_pos_weight`?"* No. Manual undersampling arrives at the same high-risk population. The imbalance-handling choice affects efficiency, and it does not affect the identity of the customers flagged.
 
 The benchmark also produced a slightly flatter score distribution than LightGBM,
 with more overlap in the middle range between actual lapses and non-lapses. At
@@ -507,8 +507,8 @@ tables in BigQuery.
 For each weekly run, the summary checks:
 
 - **Volume checks.** Row count, distinct-entity count, duplicate rate. Catches upstream pipeline breakage. An ETL job silently dropping half the portfolio does not surface as a model error, and it surfaces as a row-count anomaly.
-- **Data quality checks.** Null rate on entity ID and probability, out-of-range probability count. Catches artefact corruption or schema drift.
-- **Score distribution snapshot.** Mean, std, p50, p95, p99 of the score. Long-term this is the fingerprint of healthy scoring behaviour.
+- **Data quality checks.** Null rate on entity ID and probability, out-of-range probability count. Catches artifact corruption or schema drift.
+- **Score distribution snapshot.** Mean, std, p50, p95, p99 of the score. Long-term this is the fingerprint of healthy scoring behavior.
 - **Score drift vs. previous run.** Absolute delta of mean, p95, and top-decile share.
 - **Aggregated semaphore.** `OK` / `WARN` / `CRIT` based on all of the above.
 
@@ -524,9 +524,9 @@ intervention.
 
 ### 11.3 Drift detection with PSI
 
-Two flavours of Population Stability Index (PSI) run monthly, not per-scoring-run.
+Two flavors of Population Stability Index (PSI) run monthly, not per-scoring-run.
 
-- **Data drift (PSI on features).** For each key feature, PSI is computed between the training-period distribution and the current-month scored distribution. Values above ~0.1 are `WARN`; above ~0.2 are `CRIT`. Catches distributional shift in inputs, for example a new product family with different payment behaviour becoming a larger share of the portfolio.
+- **Data drift (PSI on features).** For each key feature, PSI is computed between the training-period distribution and the current-month scored distribution. Values above ~0.1 are `WARN`; above ~0.2 are `CRIT`. Catches distributional shift in inputs, for example a new product family with different payment behavior becoming a larger share of the portfolio.
 - **Model drift (PSI on scored probability).** Same statistic on the score distribution itself. Catches the case where feature distributions look fine individually but their joint effect on the score has shifted.
 
 ### 11.4 Retraining triggers
@@ -540,7 +540,7 @@ monitoring layer can trigger an early retrain if any of the following fires.
 - A structural business change (new product launch, changes to the payment method mix, regulatory change on grace periods) is flagged by the business team. This bypasses the metric-based triggers.
 
 The retraining process itself is not automated end-to-end. A human review of the
-drift analysis is required before a new model artefact is promoted. I have seen
+drift analysis is required before a new model artifact is promoted. I have seen
 enough incidents from "automatic retraining without human review" to scope it out
 here deliberately.
 
@@ -554,22 +554,22 @@ loop.
 
 ### Out of scope
 
-- **Automatic actions on the client** (cancelling, upgrading, offering a discount) without human review. The model outputs risk, not decisions.
+- **Automatic actions on the client** (canceling, upgrading, offering a discount) without human review. The model outputs risk, not decisions.
 - **New products with no history in the training data.** The model has no signal on features it has never seen. Scores for a brand-new product family should be treated as noise until enough conversions accumulate and the model is retrained.
 - **Reactive lapse recovery** (policies already in grace period). This model is by design not built for that. A separate reactive workflow handles them.
 - **Individual-policy causal claims.** SHAP explains what pushed a *score*, not what is *causing* the underlying risk. "The model says this policy is risky because of maturity" does not translate to "shortening maturity would reduce risk". That would require a causal model.
 
 ### Known limitations
 
-1. **Maturity dominance.** Maturity has the highest information value by a wide margin. The relative-features work (§3.2) mitigates it and does not eliminate it. If the retention team wants to isolate signal from behaviour (independent of maturity), a maturity-stratified version of the model would be needed. Noted, and out of the current scope.
+1. **Maturity dominance.** Maturity has the highest information value by a wide margin. The relative-features work (§3.2) mitigates it and does not eliminate it. If the retention team wants to isolate signal from behavior (independent of maturity), a maturity-stratified version of the model would be needed. Noted, and out of the current scope.
 2. **Prevalence sensitivity.** The 3% prevalence gives a healthy PR-AUC, and calibration in the very-low-probability range is noisier than in the mid-range. Isotonic calibration handles this reasonably. A monotonic-only assumption on such a sparse regime is the right conservative choice.
-3. **Recall degradation for far-term lapses.** The model is strongest at the near end of the 6-month window and weaker at the far end. This is expected and monitored. A use case that specifically prioritises policies lapsing in month 5 or 6 would need a separate horizon-specific model.
+3. **Recall degradation for far-term lapses.** The model is strongest at the near end of the 6-month window and weaker at the far end. This is expected and monitored. A use case that specifically prioritizes policies lapsing in month 5 or 6 would need a separate horizon-specific model.
 4. **No feature-drift detection at ingestion time.** Drift is detected monthly, not at scoring time. A drastic upstream schema change would only surface after the run. This is mitigated by the run-summary null-rate and out-of-range flags, and is not fully eliminated.
 
 ### Fairness and ethical scope
 
 The model uses owner age as a feature. Age is a protected characteristic in many
-jurisdictions. In this deployment, the model output is used to prioritise
+jurisdictions. In this deployment, the model output is used to prioritize
 retention outreach, not to price policies or refuse coverage. That is why age is
 retained as a feature. If the output were ever to feed into a pricing or
 underwriting decision, the age feature would have to be removed and the model
@@ -605,7 +605,7 @@ wrapping, decile lift computation), and they do not contain client logic.
 - End-to-end delivery on GCP: framing, data, training, production, monitoring.
 - Discipline around leakage, both temporal and conceptual.
 - Absolute-to-relative feature engineering as a maturity signal (§3.2).
-- Ranking model separated from probability calibration as versioned artefacts.
+- Ranking model separated from probability calibration as versioned artifacts.
 - Segmentation by decile with a per-band retention action, not just a threshold.
 - Monitoring, drift and retraining triggers designed alongside the model, not bolted on.
 - A model card that names its own limits.

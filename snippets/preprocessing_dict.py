@@ -8,15 +8,15 @@ winsorization caps, the same imputation medians, the same category mappings.
 
 This module illustrates the pattern used in the lapse case study:
 
-    fit_time  → PreprocessingDict.fit(train_df) → saves .json to model-artefacts store
+    fit_time  → PreprocessingDict.fit(train_df) → saves .json to model-artifacts store
     score_time → PreprocessingDict.load(path)  → applies to production rows
 
 The dictionary itself is a plain JSON payload. It is stored alongside the model
-artefacts (Cloud Storage, S3, MLFlow artefact store — the store doesn't matter,
+artifacts (Cloud Storage, S3, MLFlow artifact store — the store doesn't matter,
 the discipline does) and versioned by whatever mechanism versions the model.
 
 The point is NOT that this class is the right abstraction for every project —
-plenty of teams use scikit-learn pipelines, MLflow custom flavours, or feast-style
+plenty of teams use scikit-learn pipelines, MLflow custom flavors, or feast-style
 feature stores instead. The point is that ANY of those work as long as you commit
 to loading the same object at fit time and at score time. Ad-hoc "well, the median
 is roughly 34.5" numbers copy-pasted into scoring scripts is where accidents happen.
@@ -146,7 +146,7 @@ if __name__ == "__main__":
         p99_cols=["age", "premium"],
     )
 
-    # In production this file lives next to the model artefact, loaded at scoring time.
+    # In production this file lives next to the model artifact, loaded at scoring time.
     pp.save("artefacts/preprocessing_dict.json")
 
     scoring_df = pd.DataFrame(
