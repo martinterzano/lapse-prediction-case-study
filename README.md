@@ -388,12 +388,15 @@ Ranking policies by predicted probability into deciles is the operational
 interface. The distribution of lapses across deciles is heavily concentrated at
 the top.
 
-| Decile | Approx. share of total lapses | Approx. lift vs. random | Recommended retention action |
+| Decile | Approx. share of total lapses | Approx. cumulative lift vs. random | Recommended retention action |
 |---|---|---|---|
 | **1** (highest risk) | **~78%** | **~8x** | **Proactive intensive contact.** Personal call, tailored offer based on SHAP top drivers, senior agent for the sub-segment with multiple signals firing. This is where the model earns its keep. |
 | **2** | ~7% | ~4x | **Standard proactive contact.** Templated but customized outreach (email or SMS with a callback path). Volume is high, automation-friendly. |
 | **3–4** | ~7% combined | ~2–3x | **Passive monitoring and light touch.** Newsletter, general product-value communication, conversion-anniversary reminders. Not worth the cost of a call. |
 | **5+** | ~8% combined | ≤2x | **No proactive action.** These policies contain a real but small share of lapses. Contacting them is not cost-efficient. Keep them in monitoring only. |
+
+The lift column is cumulative. It covers every policy from the top of the list
+through that band, so the ~4x next to decile 2 describes the top 20% as a whole.
 
 **Why segmentation by decile and not by threshold.** A probability threshold (say
 "contact everyone above 0.15") is unstable across retraining. A slightly different
