@@ -542,10 +542,9 @@ monitoring layer can trigger an early retrain if any of the following fires.
 - Recall on the top decile (measured against the previous OOT window as new labels mature) drops below the training-time confidence band.
 - A structural business change (new product launch, changes to the payment method mix, regulatory change on grace periods) is flagged by the business team. This bypasses the metric-based triggers.
 
-The retraining process itself is not automated end-to-end. A human review of the
-drift analysis is required before a new model artifact is promoted. I have seen
-enough incidents from "automatic retraining without human review" to scope it out
-here deliberately.
+An automated trigger runs the retraining. The retrained candidate is registered
+in MLflow and compared with the production model, and it replaces that model only
+if it performs better. Otherwise the current one stays.
 
 ## 12. Model card: scope, assumptions and limitations
 
